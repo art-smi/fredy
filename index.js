@@ -27,6 +27,7 @@ import { initPriceTrackingCron } from './lib/services/crons/price-tracking-cron.
 import { initTravelTimeCron } from './lib/services/crons/travel-time-cron.js';
 import { initConnectivityCron } from './lib/services/crons/connectivity-cron.js';
 import { initTourCleanupCron } from './lib/services/crons/tour-cleanup-cron.js';
+import { initTelegramActions } from './lib/services/telegram/updatePoller.js';
 
 // Ensure the stealth Chromium binary (Clearcote's open build) is present and complete before jobs
 // run. download() checks the archive against the SHA-256 pinned in the SDK and the extracted tree
@@ -145,6 +146,8 @@ initTravelTimeCron();
 // and nothing at all for an address sharing a cell with one already looked up, so a restart is not
 // a moment it needs holding back from.
 initConnectivityCron();
+// Polls Telegram only for bots whose channels have an action switched on, so by default nothing.
+await initTelegramActions();
 
 logger.info(`Started Fredy successfully. Ui can be accessed via http://localhost:${settings.port}`);
 

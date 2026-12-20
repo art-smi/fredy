@@ -173,6 +173,15 @@ describe('buildPhotoFormData', () => {
     expect(fd.get('message_thread_id')).toBeNull();
   });
 
+  it('sends reply_markup as JSON when given, and none otherwise', async () => {
+    mockFetch.mockResolvedValue(makeImageResponse());
+    const replyMarkup = { inline_keyboard: [[{ text: 'x', callback_data: 'fa:del' }]] };
+    const base = { chatId: '1', imageUrl: 'https://example.com/source.webp', caption: 'c' };
+
+    expect(JSON.parse((await buildPhotoFormData({ ...base, replyMarkup })).get('reply_markup'))).toEqual(replyMarkup);
+    expect((await buildPhotoFormData(base)).get('reply_markup')).toBeNull();
+  });
+
   it('omits parse_mode when not provided (plain text mode)', async () => {
     mockFetch.mockResolvedValueOnce(makeImageResponse());
 
