@@ -65,3 +65,27 @@ More details about bots and BotFather: https://core.telegram.org/bots#botfather
 ### Price changes
 
 This adapter also reports **price changes** when price tracking is enabled (Settings > Price tracking, off by default). A price change notification carries the old price, the new price and the percentage, and says whether the price went up or down. Changes smaller than the configured threshold are recorded in the listing's price history but are not sent, so rounding noise does not reach you.
+
+### Actions (optional)
+
+With actions, you can handle a listing right from Telegram, without opening Fredy. All actions are **off by default**. A channel with no action switched on sends exactly the same messages as before.
+
+- **Delete button** puts a 🗑 button under each listing. It asks for confirmation, then deletes the listing in Fredy (the same delete as in the interface) and removes the message. Telegram lets a bot remove its messages only for 48 hours. For older messages, the button changes to "🗑 Deleted in Fredy" instead.
+- **Notes from replies**: reply to a listing message and the text is added to the listing's notes, as `[20 Dec 14:03 · Name] your text`. Replies that start with `/` are ignored. Fredy reacts with 👍 once the note is saved.
+- **Remove replies once saved** deletes your reply after saving it and marks the listing message with ✍, which keeps the chat tidy.
+- **Allowed Telegram user ids** lets only these people act, as a comma-separated list. Leave it empty to allow every admin of the chat.
+
+Where actions work, and who may use them:
+
+| Chat | Who can act |
+|---|---|
+| Direct chat with the bot | You |
+| Group / supergroup | Its creator and admins. The bot checks this with Telegram. |
+| Private channel | Only admins can post, so any reply comes from an admin. Button taps are checked like in a group. |
+| Public channel (has an @username) | **Not supported.** Fredy sends no buttons there and ignores replies. |
+
+In a channel, a reply is posted as the channel itself. Telegram only tells Fredy who wrote it if **Sign messages** is on in the channel settings. Otherwise, notes are signed with the channel's name.
+
+To receive button taps and replies, Fredy keeps a connection open to Telegram (long polling, `getUpdates`) for each bot that has an action on. This needs no public URL. It does mean **Fredy must be the only app reading this bot's updates**. If the bot has a webhook, or another program polls it, Telegram refuses one of them. Fredy logs an error and leaves the other app alone. When in doubt, create a separate bot for Fredy.
+
+Fredy remembers which message belongs to which listing for 90 days. Telegram keeps undelivered updates for 24 hours, so taps and replies made while Fredy is down for longer than that are lost.
